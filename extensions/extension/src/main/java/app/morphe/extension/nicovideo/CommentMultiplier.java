@@ -9,6 +9,7 @@ import android.widget.Toast;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -206,12 +207,7 @@ public final class CommentMultiplier {
                 lambda = Proxy.newProxyInstance(
                         CommentMultiplier.class.getClassLoader(),
                         new Class<?>[]{functionInterface},
-                        (proxy, method, args) -> {
-                            if ("invoke".equals(method.getName())) {
-                                showMultiplierDialog();
-                            }
-                            return null;
-                        });
+                        (proxy, method, args) -> handleLambdaCall(proxy, method, args));
                 longClickLambda = lambda;
             } catch (Throwable t) {
                 Log.w(TAG, "getLongClick failed", t);
@@ -219,6 +215,48 @@ public final class CommentMultiplier {
             }
         }
         return lambda;
+    }
+
+    /**
+     * InvocationHandler for the click lambda proxy.
+     *
+     * Compose tracks lambda parameters by calling equals()/hashCode() on
+     * them during recomposition (the app's helper rs3.g compares with
+     * Object.equals and does NOT short-circuit on reference equality).
+     * Returning null from those primitive-returning methods crashes the
+     * app with an NPE while unboxing, which took down the player settings
+     * sheet the moment it recomposed. So every non-invoke call must return
+     * a sane value.
+     */
+    private static Object handleLambdaCall(Object proxy, Method method, Object[] args) {
+        String name = method.getName();
+        if ("invoke".equals(name)) {
+            showMultiplierDialog();
+            return null;
+        }
+        switch (name) {
+            case "equals":
+                return args != null && args.length > 0 && proxy == args[0];
+            case "hashCode":
+                return System.identityHashCode(proxy);
+            case "toString":
+                return "CommentMultiplierClickLambda";
+            default:
+                return defaultValue(method.getReturnType());
+        }
+    }
+
+    /** Default value for a primitive return type (null otherwise). */
+    private static Object defaultValue(Class<?> type) {
+        if (type == boolean.class) return Boolean.FALSE;
+        if (type == int.class) return 0;
+        if (type == long.class) return 0L;
+        if (type == float.class) return 0F;
+        if (type == double.class) return 0D;
+        if (type == short.class) return (short) 0;
+        if (type == byte.class) return (byte) 0;
+        if (type == char.class) return (char) 0;
+        return null;
     }
 
     private static void showMultiplierDialog() {
