@@ -2,6 +2,8 @@ rootProject.name = "al-smilepatch"
 
 pluginManagement {
     repositories {
+        // Local dev builds of the Morphe Gradle plugin & patcher (no GitHub Packages token needed).
+        mavenLocal()
         gradlePluginPortal()
         google()
         maven {
