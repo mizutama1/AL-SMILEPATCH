@@ -27,6 +27,27 @@ object CommentThreadsFingerprint : Fingerprint(
 )
 
 /**
+ * The content lambda of the player settings bottom sheet
+ * (PlayerSettingBottomSheetView, wf6.invoke). It renders one row per
+ * setting by calling the section composables (ag6.a..r) sequentially
+ * with (value, onClick, Composer, changed=0). The multiplier row is
+ * inserted right after the VoltageZoneSetting row call (ag6.r),
+ * rendering via the shared row composable ma0.n with a click lambda
+ * that opens the multiplier picker dialog.
+ * Verified in jp.nicovideo.android 9.20.0 (485), classes5.dex.
+ */
+object PlayerSettingSheetRowsFingerprint : Fingerprint(
+    definingClass = "Lwf6;",
+    name = "invoke",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf(
+        "Ljava/lang/Object;",
+        "Ljava/lang/Object;",
+        "Ljava/lang/Object;",
+    ),
+)
+
+/**
  * The body composable of the comment visibility button in the player
  * controls (kw0.a, called by both kw0.b and kw0.c). Inside it, the
  * passed-in Modifier is made clickable via

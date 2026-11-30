@@ -120,5 +120,43 @@ val commentMultiplierPatch = patch(
                 invoke-static/range { v23 .. v35 }, Landroidx/compose/foundation/ClickableKt;->combinedClickable-auXiCPI${'$'}default(Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/foundation/Indication;ZLjava/lang/String;Landroidx/compose/ui/semantics/Role;Ljava/lang/String;Lox2;Lox2;ZLox2;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
             """,
         )
+
+        // 4. Add a "コメント増量倍率" row to the player settings bottom sheet
+        //    (gear button). The sheet content lambda (wf6.invoke) renders its
+        //    rows sequentially; the multiplier row is inserted right after
+        //    the VoltageZoneSetting row (Lag6;->r) using the shared row
+        //    composable ma0.n with a click lambda that opens the picker.
+        //    At this point v6 = Composer, v9 = flags (0), and v1..v5 / v7 are
+        //    scratch (reloaded from fields before their next use).
+        val sheetMethod = PlayerSettingSheetRowsFingerprint.method
+        val voltageRowIndex = sheetMethod.implementation!!.instructions.indexOfFirst { instruction ->
+            val reference = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+            reference != null &&
+                reference.definingClass == "Lag6;" &&
+                reference.name == "r" &&
+                reference.parameterTypes == listOf(
+                    "Z",
+                    "Lox2;",
+                    "Landroidx/compose/runtime/Composer;",
+                    "I",
+                )
+        }
+        if (voltageRowIndex < 0) throw PatchException("VoltageZoneSetting row call not found in Lwf6;->invoke")
+
+        sheetMethod.addInstructions(
+            voltageRowIndex + 1,
+            """
+                const/4 v1, 0x0
+                const-string v2, "コメント増量倍率"
+                const-string v3, "次のコメント取得から適用されます"
+                invoke-static {}, $EXTENSION_CLASS->rowValueText()Ljava/lang/String;
+                move-result-object v4
+                invoke-static {}, $EXTENSION_CLASS->getLongClick()Ljava/lang/Object;
+                move-result-object v5
+                check-cast v5, Lox2;
+                const/4 v7, 0x0
+                invoke-static/range { v1 .. v7 }, Lma0;->n(Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lox2;Landroidx/compose/runtime/Composer;I)V
+            """,
+        )
     }
 }

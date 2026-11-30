@@ -177,6 +177,19 @@ public final class CommentMultiplier {
         }
     }
 
+    /**
+     * Value text of the multiplier row shown in the player settings sheet
+     * (e.g. "現在: 3倍"). Evaluated when the sheet is composed, so it shows
+     * the value that is currently in effect.
+     */
+    public static String rowValueText() {
+        int multiplier = getMultiplier();
+        if (multiplier > 1) {
+            return "現在: " + multiplier + "倍";
+        }
+        return "タップして設定 (1〜30倍)";
+    }
+
     // ------------------------------------------------------------------
     // Long-press picker (patched into the comment button composable).
     // ------------------------------------------------------------------
