@@ -17,10 +17,10 @@ patches {
     about {
         name = "AL-SMILEPATCH"
         description = "Morphe patches for Niconico"
-        source = "https://github.com/AioiLight/AL-SMILEPATCH"
-        author = "AioiLight"
-        contact = "https://github.com/AioiLight/AL-SMILEPATCH/issues"
-        website = "https://github.com/AioiLight/AL-SMILEPATCH"
+        source = "https://github.com/mizutama1/AL-SMILEPATCH"
+        author = "mizutama1"
+        contact = "https://github.com/mizutama1/AL-SMILEPATCH/issues"
+        website = "https://github.com/mizutama1/AL-SMILEPATCH"
         license = "GPLv3"
     }
 }

@@ -1,9 +1,26 @@
-# AL-SMILEPATCH
+# AL-SMILEPATCH (改変版)
 
 Android アプリ「ニコニコ動画」の各動作を良いものに変更するための [Morphe](https://morphe.software) パッチです。
 
-Morphe にソースを追加するには:  
-https://morphe.software/add-source?github=AioiLight/AL-SMILEPATCH  
+## このリポジトリについて
+
+これは [AioiLight/AL-SMILEPATCH](https://github.com/AioiLight/AL-SMILEPATCH) を改変した fork です。本家ではなくこの fork に issue / PR を送ってください。
+
+### 本家からの変更点
+
+- **Comment multiplier** — コメント増量 (1〜30 倍)。再生画面のコメント表示/非表示ボタンを長押しで倍率変更
+- **GmsCore support** — microG RE 対応。非 root 環境で microG RE (app.revanced.android.gms) を Google Play Services の代わりに使用。root マウント時は本家 GMS を使用 (このパッチは自動的に無効)
+- Firebase Installations / Instance ID 登録ヘッダーのスプーフィング (push 通知登録用)
+
+### ライセンス・クレジット
+
+- 本家・本 fork ともに [GPLv3](LICENSE) です
+- 「GmsCore support」は [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) (GPLv3, ReVanced revanced-patches 由来) を Niconico 向けに移植したものです
+- 非公式です。ニコニコ動画・ドワンゴとは関係ありません
+
+## Morphe にソースを追加するには
+
+https://morphe.software/add-source?github=mizutama1/AL-SMILEPATCH
 
 ## 免責事項
 
