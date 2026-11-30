@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 import android.widget.Toast;
 
 import java.lang.reflect.Constructor;
@@ -32,6 +33,8 @@ import java.util.ArrayList;
  * crashing if the layout changes.
  */
 public final class CommentMultiplier {
+
+    private static final String TAG = "CommentMultiplier";
 
     private static final String PREFS_NAME = "morphe_nicovideo_prefs";
     private static final String KEY_MULTIPLIER = "comment_multiplier";
@@ -72,10 +75,15 @@ public final class CommentMultiplier {
                 SharedPreferences prefs = prefs(activity);
                 if (!prefs.contains(KEY_MULTIPLIER)) {
                     prefs.edit().putInt(KEY_MULTIPLIER, defaultMultiplier).apply();
+                    Log.i(TAG, "onPlayerResumeInit: initial multiplier = " + defaultMultiplier);
+                } else {
+                    Log.i(TAG, "onPlayerResumeInit: existing multiplier = " + prefs.getInt(KEY_MULTIPLIER, -1));
                 }
+            } else {
+                Log.w(TAG, "onPlayerResumeInit: activity is null");
             }
-        } catch (Throwable ignored) {
-            // Never break the host app because of the extension.
+        } catch (Throwable t) {
+            Log.w(TAG, "onPlayerResumeInit failed", t);
         }
     }
 
@@ -86,6 +94,7 @@ public final class CommentMultiplier {
     private static int getMultiplier() {
         Activity activity = activityRef.get();
         if (activity == null) {
+            Log.w(TAG, "getMultiplier: no activity reference, returning 1");
             return 1;
         }
         try {
@@ -112,6 +121,8 @@ public final class CommentMultiplier {
         try {
             int multiplier = getMultiplier();
             if (multiplier <= 1 || comments == null || comments.isEmpty()) {
+                Log.i(TAG, "multiplyComments: skip (multiplier=" + multiplier
+                        + ", comments=" + (comments == null ? "null" : comments.size()) + ")");
                 return comments;
             }
 
@@ -130,15 +141,19 @@ public final class CommentMultiplier {
             }
             int fieldCount = fields.size();
             if (fieldCount != constructor.getParameterCount() || fieldCount < 3) {
+                Log.w(TAG, "multiplyComments: unexpected layout, bail (fields=" + fieldCount
+                        + ", ctorParams=" + constructor.getParameterCount() + ")");
                 return comments; // Unexpected layout; do not guess.
             }
 
             // Field #2 (index 1) is the "no" (long). Bail out if not.
             Field noField = fields.get(1);
             if (noField.getType() != long.class) {
+                Log.w(TAG, "multiplyComments: field[1] is not long, bail");
                 return comments;
             }
 
+            Log.i(TAG, "multiplyComments: " + comments.size() + " comments x " + multiplier);
             ArrayList result = new ArrayList(comments.size() * multiplier);
             Object[] args = new Object[fieldCount];
             for (Object comment : comments) {
@@ -154,8 +169,10 @@ public final class CommentMultiplier {
                     }
                 }
             }
+            Log.i(TAG, "multiplyComments: result = " + result.size() + " comments");
             return result;
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            Log.w(TAG, "multiplyComments failed", t);
             return comments;
         }
     }
@@ -183,7 +200,8 @@ public final class CommentMultiplier {
                             return null;
                         });
                 longClickLambda = lambda;
-            } catch (Throwable ignored) {
+            } catch (Throwable t) {
+                Log.w(TAG, "getLongClick failed", t);
                 return null;
             }
         }
@@ -193,6 +211,7 @@ public final class CommentMultiplier {
     private static void showMultiplierDialog() {
         Activity activity = activityRef.get();
         if (activity == null || activity.isFinishing()) {
+            Log.w(TAG, "showMultiplierDialog: no activity, cannot show dialog");
             return;
         }
         try {
@@ -214,8 +233,9 @@ public final class CommentMultiplier {
                     })
                     .setNegativeButton("キャンセル", null)
                     .show();
-        } catch (Throwable ignored) {
-            // Never break the host app because of the extension.
+            Log.i(TAG, "showMultiplierDialog: shown");
+        } catch (Throwable t) {
+            Log.w(TAG, "showMultiplierDialog failed", t);
         }
     }
 }
